@@ -28,6 +28,46 @@ input ENUM_TIMEFRAMES EntryTF = PERIOD_M3;
 //--- Runtime variables
 datetime lastAnalysisBar = 0;
 datetime lastEntryBar = 0;
+//--- H1 Market Structure Engine Settings
+input group "H1 MARKET STRUCTURE ENGINE"
+input int StructureLookback = 200;
+input int SwingStrength = 3;
+
+MarketStructureData H1Structure;
+//+------------------------------------------------------------------+
+//| H1 Market Structure Analysis                                     |
+//+------------------------------------------------------------------+
+bool AnalyzeH1MarketStructure()
+{
+   bool success = GetMarketStructure(
+      _Symbol,
+      AnalysisTF,
+      StructureLookback,
+      SwingStrength,
+      H1Structure
+   );
+
+   if(!success)
+   {
+      Print("H1 Structure: Insufficient market data.");
+      return false;
+   }
+
+   string biasText = "NEUTRAL";
+
+   if(H1Structure.bias == BIAS_BULLISH)
+      biasText = "BULLISH";
+   else if(H1Structure.bias == BIAS_BEARISH)
+      biasText = "BEARISH";
+
+   Print("H1 MARKET STRUCTURE: ", biasText);
+   Print("Last Swing High: ", H1Structure.lastHigh.price);
+   Print("Previous Swing High: ", H1Structure.previousHigh.price);
+   Print("Last Swing Low: ", H1Structure.lastLow.price);
+   Print("Previous Swing Low: ", H1Structure.previousLow.price);
+
+   return true;
+}
 
 //+------------------------------------------------------------------+
 //| Expert initialization                                            |

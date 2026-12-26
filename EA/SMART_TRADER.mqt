@@ -106,8 +106,20 @@ void OnDeinit(const int reason)
 //+------------------------------------------------------------------+
 void OnTick()
 {
+  void OnTick()
+{
+   // Run H1 analysis once per new H1 candle
+   datetime currentH1Bar = iTime(_Symbol, AnalysisTF, 0);
+
+   if(currentH1Bar > 0 && currentH1Bar != lastAnalysisBar)
+   {
+      lastAnalysisBar = currentH1Bar;
+      AnalyzeH1MarketStructure();
+   }
+
+   // Trading remains disabled during development
    if(!EnableTrading)
-      return;
+      return; 
 
    // Trading modules will be added after validation.
    // No automatic orders are enabled in this version.

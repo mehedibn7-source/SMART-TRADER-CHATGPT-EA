@@ -1,0 +1,75 @@
+
+#property strict
+#property version "0.10"
+#property description "SMART TRADER ChatGPT Edition"
+
+#include <Trade/Trade.mqh>
+
+CTrade trade;
+
+//--- General settings
+input group "SMART TRADER SETTINGS"
+input ulong MagicNumber = 260001;
+input bool EnableTrading = false;
+
+//--- Risk settings
+input group "RISK MANAGEMENT"
+input double RiskPercent = 0.5;
+input double RewardRiskRatio = 2.0;
+input int MaxTradesPerDay = 2;
+input double DailyLossLimit = 1.0;
+input double EquityProtection = 5.0;
+
+//--- Timeframes
+input group "TIMEFRAME SETTINGS"
+input ENUM_TIMEFRAMES AnalysisTF = PERIOD_H1;
+input ENUM_TIMEFRAMES EntryTF = PERIOD_M3;
+
+//--- Runtime variables
+datetime lastAnalysisBar = 0;
+datetime lastEntryBar = 0;
+
+//+------------------------------------------------------------------+
+//| Expert initialization                                            |
+//+------------------------------------------------------------------+
+int OnInit()
+{
+   trade.SetExpertMagicNumber(MagicNumber);
+
+   if(RiskPercent <= 0 || RiskPercent > 0.5)
+      return INIT_PARAMETERS_INCORRECT;
+
+   if(RewardRiskRatio < 1.0 ||
+      MaxTradesPerDay < 1 ||
+      DailyLossLimit <= 0 ||
+      EquityProtection <= 0)
+      return INIT_PARAMETERS_INCORRECT;
+
+   Print("SMART TRADER V0.10 INITIALIZED");
+   Print("Analysis: ", EnumToString(AnalysisTF));
+   Print("Entry: ", EnumToString(EntryTF));
+   Print("Trading Enabled: ", EnableTrading);
+
+   return INIT_SUCCEEDED;
+}
+
+//+------------------------------------------------------------------+
+//| Expert shutdown                                                  |
+//+------------------------------------------------------------------+
+void OnDeinit(const int reason)
+{
+   Print("SMART TRADER stopped: ", reason);
+}
+
+//+------------------------------------------------------------------+
+//| Main execution                                                   |
+//+------------------------------------------------------------------+
+void OnTick()
+{
+   if(!EnableTrading)
+      return;
+
+   // Trading modules will be added after validation.
+   // No automatic orders are enabled in this version.
+}
+//+------------------------------------------------------------------+

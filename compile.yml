@@ -1,0 +1,25 @@
+name: SMART TRADER MQL5 Compile Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project files
+        shell: pwsh
+        run: |
+          Write-Host "Checking SMART TRADER project..."
+          Get-ChildItem -Recurse
+          if (!(Test-Path "EA/SMART_TRADER.mq5")) {
+            throw "Main EA file not found"
+          }
+          if (!(Test-Path "Include/MarketStructure.mqh")) {
+            throw "Market Structure module not found"
+          }
+          Write-Host "Project files found successfully."

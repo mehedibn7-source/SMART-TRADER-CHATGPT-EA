@@ -101,12 +101,10 @@ void OnDeinit(const int reason)
    Print("SMART TRADER stopped: ", reason);
 }
 
-//+------------------------------------------------------------------+
-//| Main execution                                                   |
-//+------------------------------------------------------------------+
+ //+------------------------------------------------------------------+
+ //| Main execution                                                   |
+ //+------------------------------------------------------------------+
 void OnTick()
-{
-  void OnTick()
 {
    // Run H1 analysis once per new H1 candle
    datetime currentH1Bar = iTime(_Symbol, AnalysisTF, 0);
@@ -119,9 +117,10 @@ void OnTick()
 
    // Trading remains disabled during development
    if(!EnableTrading)
-      return; 
+      return;
 
-   // Trading modules will be added after validation.
    // No automatic orders are enabled in this version.
 }
 //+------------------------------------------------------------------+
+
+

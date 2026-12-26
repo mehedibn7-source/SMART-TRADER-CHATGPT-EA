@@ -4,7 +4,7 @@
 #property description "SMART TRADER ChatGPT Edition"
 
 #include <Trade/Trade.mqh>
-
+#include "../Include/MarketStructure.mqh"
 CTrade trade;
 
 //--- General settings

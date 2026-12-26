@@ -1,18 +1,25 @@
-
 #ifndef SMART_TRADER_MARKET_STRUCTURE_MQH
 #define SMART_TRADER_MARKET_STRUCTURE_MQH
 
-//+------------------------------------------------------------------+
-//| SMART TRADER - Market Structure Engine                           |
-//| Version 1.00                                                     |
-//| Timeframe: H1                                                    |
-//+------------------------------------------------------------------+
+// SMART TRADER - H1 Market Structure Engine
+// Version 1.10
 
 enum ENUM_MARKET_BIAS
 {
    BIAS_NEUTRAL = 0,
    BIAS_BULLISH = 1,
    BIAS_BEARISH = -1
+};
+
+enum ENUM_SWING_CLASS
+{
+   SWING_UNDEFINED = 0,
+   SWING_HH,
+   SWING_HL,
+   SWING_LH,
+   SWING_LL,
+   SWING_EQH,
+   SWING_EQL
 };
 
 struct SwingPoint
@@ -30,12 +37,14 @@ struct MarketStructureData
    SwingPoint lastLow;
    SwingPoint previousLow;
 
-   ENUM_MARKET_BIAS bias;
+   ENUM_SWING_CLASS highClass;
+   ENUM_SWING_CLASS lowClass;
 
+   ENUM_MARKET_BIAS bias;
    bool valid;
 };
 
-//--- Confirmed swing detection
+// Confirmed Swing High
 bool IsSwingHigh(
    const MqlRates &rates[],
    const int shift,
@@ -52,16 +61,15 @@ bool IsSwingHigh(
 
    for(int i = 1; i <= strength; i++)
    {
-      if(candidate <= rates[shift-i].high)
-         return false;
-
-      if(candidate <= rates[shift+i].high)
+      if(candidate <= rates[shift-i].high ||
+         candidate <= rates[shift+i].high)
          return false;
    }
 
    return true;
 }
 
+// Confirmed Swing Low
 bool IsSwingLow(
    const MqlRates &rates[],
    const int shift,
@@ -78,17 +86,15 @@ bool IsSwingLow(
 
    for(int i = 1; i <= strength; i++)
    {
-      if(candidate >= rates[shift-i].low)
-         return false;
-
-      if(candidate >= rates[shift+i].low)
+      if(candidate >= rates[shift-i].low ||
+         candidate >= rates[shift+i].low)
          return false;
    }
 
    return true;
 }
 
-//--- Find latest confirmed swings
+// Market Structure Detection
 bool GetMarketStructure(
    const string symbol,
    const ENUM_TIMEFRAMES timeframe,
@@ -99,12 +105,13 @@ bool GetMarketStructure(
 {
    result.valid = false;
    result.bias = BIAS_NEUTRAL;
+   result.highClass = SWING_UNDEFINED;
+   result.lowClass = SWING_UNDEFINED;
 
    if(lookback < 20 || strength < 1)
       return false;
 
    MqlRates rates[];
-
    ArraySetAsSeries(rates, true);
 
    int copied = CopyRates(
@@ -121,6 +128,7 @@ bool GetMarketStructure(
    int highCount = 0;
    int lowCount = 0;
 
+   // Find latest confirmed swing points
    for(int shift = strength + 1;
        shift < copied - strength;
        shift++)
@@ -172,28 +180,65 @@ bool GetMarketStructure(
    if(highCount < 2 || lowCount < 2)
       return false;
 
-   bool higherHigh =
-      result.lastHigh.price > result.previousHigh.price;
-
-   bool higherLow =
-      result.lastLow.price > result.previousLow.price;
-
-   bool lowerHigh =
-      result.lastHigh.price < result.previousHigh.price;
-
-   bool lowerLow =
-      result.lastLow.price < result.previousLow.price;
-
-   if(higherHigh && higherLow)
-      result.bias = BIAS_BULLISH;
-   else if(lowerHigh && lowerLow)
-      result.bias = BIAS_BEARISH;
+   // Classify swing highs
+   if(result.lastHigh.price > result.previousHigh.price)
+      result.highClass = SWING_HH;
+   else if(result.lastHigh.price < result.previousHigh.price)
+      result.highClass = SWING_LH;
    else
+      result.highClass = SWING_EQH;
+
+   // Classify swing lows
+   if(result.lastLow.price > result.previousLow.price)
+      result.lowClass = SWING_HL;
+   else if(result.lastLow.price < result.previousLow.price)
+      result.lowClass = SWING_LL;
+   else
+      result.lowClass = SWING_EQL;
+
+   // Determine market bias
+   if(result.highClass == SWING_HH &&
+      result.lowClass == SWING_HL)
+   {
+      result.bias = BIAS_BULLISH;
+   }
+   else if(result.highClass == SWING_LH &&
+           result.lowClass == SWING_LL)
+   {
+      result.bias = BIAS_BEARISH;
+   }
+   else
+   {
       result.bias = BIAS_NEUTRAL;
+   }
 
    result.valid = true;
-
    return true;
+}
+
+// Classification text
+string GetSwingClassText(ENUM_SWING_CLASS classification)
+{
+   switch(classification)
+   {
+      case SWING_HH: return "HH";
+      case SWING_HL: return "HL";
+      case SWING_LH: return "LH";
+      case SWING_LL: return "LL";
+      case SWING_EQH: return "EQH";
+      case SWING_EQL: return "EQL";
+      default: return "UNDEFINED";
+   }
+}
+
+string GetMarketBiasText(ENUM_MARKET_BIAS bias)
+{
+   switch(bias)
+   {
+      case BIAS_BULLISH: return "BULLISH";
+      case BIAS_BEARISH: return "BEARISH";
+      default: return "NEUTRAL";
+   }
 }
 
 #endif
